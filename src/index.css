@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+/*
+ * WishBloom Global Design System
+ * Reusable CSS variables mapped to Tailwind CSS v4 theme tokens.
+ */
+:root {
+  /* Brand Palette */
+  --wb-soft-pink: #fce4ec;
+  --wb-lavender: #ede7f6;
+  --wb-cream: #fff9f0;
+  --wb-rose: #e8a0bf;
+  --wb-gold: #d6ad60;
+  --wb-ink: #35283a;
+
+  /* Supporting Accessible Neutrals & Shades */
+  --wb-surface: #ffffff;
+  --wb-surface-warm: #fcf5eb;
+  --wb-ink-muted: #68556f;
+  --wb-rose-deep: #8d4062;
+  --wb-gold-deep: #7f5f22;
+  --wb-border: rgba(53, 40, 58, 0.1);
+  --wb-border-strong: rgba(53, 40, 58, 0.18);
+
+  /* Typography */
+  --font-display: "Outfit", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Poppins", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Shape & Elevation */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --shadow-soft: 0 1px 2px rgba(53, 40, 58, 0.04), 0 10px 28px -14px rgba(53, 40, 58, 0.1);
+  --shadow-card: 0 1px 3px rgba(53, 40, 58, 0.05), 0 14px 32px -18px rgba(53, 40, 58, 0.12);
+
+  /* Motion */
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 160ms;
+  --duration-base: 200ms;
+
+  /* Layout */
+  --wb-container-max: 72rem;
+  --wb-header-height: 4.5rem;
+}
+
+@theme inline {
+  /* Color Utilities */
+  --color-soft-pink: var(--wb-soft-pink);
+  --color-lavender: var(--wb-lavender);
+  --color-cream: var(--wb-cream);
+  --color-rose-petal: var(--wb-rose);
+  --color-rose-deep: var(--wb-rose-deep);
+  --color-gold: var(--wb-gold);
+  --color-gold-deep: var(--wb-gold-deep);
+  --color-ink: var(--wb-ink);
+  --color-ink-muted: var(--wb-ink-muted);
+  --color-surface: var(--wb-surface);
+  --color-surface-warm: var(--wb-surface-warm);
+  --color-line: var(--wb-border);
+  --color-line-strong: var(--wb-border-strong);
+
+  /* Typography Utilities */
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+
+  /* Radius Utilities */
+  --radius-wb-sm: var(--radius-sm);
+  --radius-wb-md: var(--radius-md);
+  --radius-wb-lg: var(--radius-lg);
+  --radius-wb-xl: var(--radius-xl);
+
+  /* Shadow Utilities */
+  --shadow-wb-soft: var(--shadow-soft);
+  --shadow-wb-card: var(--shadow-card);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--wb-cream);
+    color: var(--wb-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100svh;
+    background-color: var(--wb-cream);
+    color: var(--wb-ink);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    color: var(--wb-ink);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--wb-rose-deep);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--wb-soft-pink);
+    color: var(--wb-ink);
+  }
+}
+
+/* Celebratory micro-animations (compositor properties only) */
+@keyframes wb-flicker {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 0.96;
+  }
+  50% {
+    transform: scale(0.94, 1.08) translateY(-1px);
+    opacity: 1;
+  }
+}
+
+@keyframes wb-float-gentle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes wb-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wb-candle-flame {
+  transform-origin: center bottom;
+  animation: wb-flicker 1.4s ease-in-out infinite;
+}
+
+.wb-candle-flame-delayed {
+  transform-origin: center bottom;
+  animation: wb-flicker 1.65s ease-in-out 0.35s infinite;
+}
+
+.wb-candle-flame-slow {
+  transform-origin: center bottom;
+  animation: wb-flicker 1.9s ease-in-out 0.15s infinite;
+}
+
+.wb-float {
+  animation: wb-float-gentle 5.5s ease-in-out infinite;
+}
+
+.wb-reveal {
+  animation: wb-reveal 260ms var(--ease-smooth) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

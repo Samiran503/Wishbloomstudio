@@ -1,0 +1,148 @@
+import type {
+  CardCustomizationState,
+  CardFontOption,
+  CardTemplate,
+} from '@/src/types';
+
+export const CARD_WIDTH = 1080;
+export const CARD_HEIGHT = 1350;
+
+export const cardTemplates: CardTemplate[] = [
+  {
+    id: 'soft-pink-floral',
+    name: 'Soft Pink Floral',
+    subtitle: 'Blush stationery with rose & gold petals',
+    bgOuter: '#FCE4EC',
+    bgInner: '#FFF9F0',
+    borderColor: '#E8A0BF',
+    accentPrimary: '#E8A0BF',
+    accentSecondary: '#D6AD60',
+    defaultTextColor: '#35283A',
+    mutedTextColor: '#6E566E',
+    badgeBg: '#F8D6E3',
+    isDark: false,
+    motif: 'floral',
+  },
+  {
+    id: 'lavender-keepsake',
+    name: 'Lavender Keepsake',
+    subtitle: 'Calm lilac frame with delicate gold accents',
+    bgOuter: '#EDE7F6',
+    bgInner: '#FFFFFF',
+    borderColor: '#BFA9DC',
+    accentPrimary: '#A78BCA',
+    accentSecondary: '#D6AD60',
+    defaultTextColor: '#35283A',
+    mutedTextColor: '#665878',
+    badgeBg: '#E3DAF2',
+    isDark: false,
+    motif: 'lavender',
+  },
+  {
+    id: 'warm-cream-classic',
+    name: 'Warm Cream Classic',
+    subtitle: 'Double-ruled ivory paper with gold rosettes',
+    bgOuter: '#FFF9F0',
+    bgInner: '#FFFFFF',
+    borderColor: '#D6AD60',
+    accentPrimary: '#D6AD60',
+    accentSecondary: '#E8A0BF',
+    defaultTextColor: '#35283A',
+    mutedTextColor: '#6F5F5A',
+    badgeBg: '#F7ECD5',
+    isDark: false,
+    motif: 'classic',
+  },
+  {
+    id: 'golden-celebration',
+    name: 'Golden Celebration',
+    subtitle: 'Champagne glow with festive ribbon confetti',
+    bgOuter: '#F8EED8',
+    bgInner: '#FFFDF8',
+    borderColor: '#D6AD60',
+    accentPrimary: '#D6AD60',
+    accentSecondary: '#E8A0BF',
+    defaultTextColor: '#35283A',
+    mutedTextColor: '#6D5B49',
+    badgeBg: '#F3E1BB',
+    isDark: false,
+    motif: 'confetti',
+  },
+  {
+    id: 'midnight-bloom',
+    name: 'Midnight Bloom',
+    subtitle: 'Evening plum velvet with glowing gold stars',
+    bgOuter: '#251738',
+    bgInner: '#311F49',
+    borderColor: '#D6AD60',
+    accentPrimary: '#E8A0BF',
+    accentSecondary: '#D6AD60',
+    defaultTextColor: '#FFF9F0',
+    mutedTextColor: '#DFCEE8',
+    badgeBg: '#3D2759',
+    isDark: true,
+    motif: 'midnight',
+  },
+];
+
+export const cardFontOptions: CardFontOption[] = [
+  {
+    id: 'outfit',
+    label: 'Outfit',
+    cssFamily: '"Outfit", ui-sans-serif, system-ui, sans-serif',
+    headingWeight: 600,
+    headingScale: 1,
+    sample: 'Happy Birthday',
+  },
+  {
+    id: 'poppins',
+    label: 'Poppins',
+    cssFamily: '"Poppins", ui-sans-serif, system-ui, sans-serif',
+    headingWeight: 600,
+    headingScale: 0.94,
+    sample: 'Happy Birthday',
+  },
+  {
+    id: 'playfair',
+    label: 'Playfair Serif',
+    cssFamily: '"Playfair Display", Georgia, serif',
+    headingWeight: 600,
+    headingScale: 1.04,
+    sample: 'Happy Birthday',
+  },
+  {
+    id: 'great-vibes',
+    label: 'Script',
+    cssFamily: '"Great Vibes", cursive',
+    headingWeight: 400,
+    headingScale: 1.48,
+    sample: 'Happy Birthday',
+  },
+];
+
+export const cardColorSwatches = [
+  { label: 'Dark Plum', value: '#35283A' },
+  { label: 'Deep Rose', value: '#8D4062' },
+  { label: 'Royal Violet', value: '#4D326E' },
+  { label: 'Warm Gold', value: '#8A6320' },
+  { label: 'Midnight', value: '#1F1B2E' },
+  { label: 'Warm Cream', value: '#FFF9F0' },
+];
+
+export const defaultCardState: CardCustomizationState = {
+  templateId: 'soft-pink-floral',
+  greeting: 'Happy Birthday',
+  name: 'Maya',
+  message:
+    'May this new year bring you soft mornings, heartfelt laughter, and every small wish blooming right on time.',
+  signature: 'With love, Alex',
+  fontId: 'playfair',
+  textColor: '#35283A',
+  cropShape: 'arch',
+  showEmblem: true,
+  photoTransform: {
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+  },
+};

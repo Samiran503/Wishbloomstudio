@@ -1,0 +1,6 @@
+{
+  "name": "WishBloom",
+  "description": "Discover beautiful birthday wishes, surprises, gifts and celebrations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
