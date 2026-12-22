@@ -6,8 +6,13 @@ import type {
   WishCategoryCard,
 } from '@/src/types';
 
-export const HERO_ILLUSTRATION =
-  '/src/assets/images/hero_birthday_bloom_1797941102527.jpg';
+import heroBirthdayBloom from '@/src/assets/images/hero_birthday_bloom_1797941102527.jpg';
+import giftBouquetBox from '@/src/assets/images/gift_bouquet_box_1797941102160.jpg';
+import giftLoveLetter from '@/src/assets/images/gift_love_letter_1797941103723.jpg';
+import giftBirthdayCake from '@/src/assets/images/gift_birthday_cake_1797941102189.jpg';
+import giftMemoryPolaroid from '@/src/assets/images/gift_memory_polaroid_1797941103776.jpg';
+
+export const HERO_ILLUSTRATION = heroBirthdayBloom;
 
 export const wishCategoryCards: WishCategoryCard[] = [
   {
@@ -177,7 +182,7 @@ export const digitalGifts: DigitalGift[] = [
     title: 'Everbloom Bouquet Box',
     subtitle: 'Peonies, garden roses, and lavender tied in gold satin',
     occasion: 'For warm celebrations',
-    image: '/src/assets/images/gift_bouquet_box_1797941102160.jpg',
+    image: giftBouquetBox,
     imageAlt:
       'Hand-painted blush pink keepsake gift box tied with a champagne gold ribbon overflowing with peonies, roses, and lavender.',
     surfaceTone: 'warm',
@@ -191,7 +196,7 @@ export const digitalGifts: DigitalGift[] = [
     title: 'Wax-Sealed Birthday Note',
     subtitle: 'Thick cotton stationery stamped with a botanical rose seal',
     occasion: 'For heartfelt words',
-    image: '/src/assets/images/gift_love_letter_1797941103723.jpg',
+    image: giftLoveLetter,
     imageAlt:
       'Cream cotton envelope sealed with a gold botanical rose wax stamp beside rose petals, dried lavender, and a curled ribbon.',
     surfaceTone: 'lavender',
@@ -205,7 +210,7 @@ export const digitalGifts: DigitalGift[] = [
     title: 'First Slice & Candle Wish',
     subtitle: 'Vanilla bean sponge with berry cream and a lit gold candle',
     occasion: 'For sweet moments',
-    image: '/src/assets/images/gift_birthday_cake_1797941102189.jpg',
+    image: giftBirthdayCake,
     imageAlt:
       'Editorial illustration of a vanilla birthday cake slice with blush pink berry icing and a single glowing gold candle on a scalloped plate.',
     surfaceTone: 'pink',
@@ -219,7 +224,7 @@ export const digitalGifts: DigitalGift[] = [
     title: 'Pressed Memory Keepsake',
     subtitle: 'Tiny ribbon-wrapped parcel, wildflowers, and photo frames',
     occasion: 'For treasured stories',
-    image: '/src/assets/images/gift_memory_polaroid_1797941103776.jpg',
+    image: giftMemoryPolaroid,
     imageAlt:
       'Keepsake celebration bundle with a miniature gift parcel, gold heart charm, pressed wildflowers, and two blank photo frames tied with rose twine.',
     surfaceTone: 'default',
