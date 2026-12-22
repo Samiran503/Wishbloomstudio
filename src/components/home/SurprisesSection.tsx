@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
   CalendarHeart,
   Check,
@@ -6,8 +6,10 @@ import {
   Flame,
   MailOpen,
   MessageCircle,
+  Music,
   PartyPopper,
   RotateCcw,
+  Square,
   Wind,
 } from 'lucide-react';
 import { Section } from '@/src/components/layout';
@@ -16,6 +18,17 @@ import { surpriseFortunes } from '@/src/data/homepage';
 import { cn } from '@/src/lib/cn';
 import { launchConfetti, launchConfettiFromElement } from '@/src/lib/confetti';
 import { buildWhatsAppShareUrl, copyToClipboard } from '@/src/lib/share';
+import {
+  isMelodyPlaying,
+  playBirthdayMelody,
+  playCandleBlow,
+  playCandleRelight,
+  playCandleWishFanfare,
+  playSoftChime,
+  playSurpriseChime,
+  stopBirthdayMelody,
+  subscribeMelody,
+} from '@/src/lib/sound';
 
 function getDefaultBirthdayInput(): string {
   const target = new Date();
@@ -212,6 +225,11 @@ export function SurprisesSection() {
     'Pick a confetti palette to brighten the page.'
   );
 
+  const melodyPlaying = useSyncExternalStore(
+    subscribeMelody,
+    isMelodyPlaying,
+    () => false
+  );
   const allBlownOut = litCandles.every((c) => !c);
   const activeFortune = fortuneIndex !== null ? surpriseFortunes[fortuneIndex] : null;
 
@@ -232,9 +250,15 @@ export function SurprisesSection() {
   const handleToggleCandle = (idx: number) => {
     setLitCandles((prev) => {
       const next = [...prev];
-      next[idx] = !next[idx];
+      const wasLit = next[idx];
+      next[idx] = !wasLit;
       if (next.every((c) => !c)) {
-        launchConfetti({ count: 95, originY: 0.42, theme: 'bloom' });
+        playCandleWishFanfare();
+        launchConfetti({ count: 95, originY: 0.42, theme: 'bloom', silent: true });
+      } else if (wasLit) {
+        playCandleBlow();
+      } else {
+        playCandleRelight();
       }
       return next;
     });
@@ -242,10 +266,12 @@ export function SurprisesSection() {
 
   const handleBlowAll = () => {
     setLitCandles([false, false, false]);
-    launchConfetti({ count: 105, originY: 0.42, theme: 'gold-rose' });
+    playCandleWishFanfare();
+    launchConfetti({ count: 105, originY: 0.42, theme: 'gold-rose', silent: true });
   };
 
   const handleRelight = () => {
+    playCandleRelight();
     setLitCandles([true, true, true]);
   };
 
@@ -257,13 +283,15 @@ export function SurprisesSection() {
       }
       return next;
     });
-    launchConfettiFromElement(buttonEl, 'lavender', 46);
+    playSurpriseChime();
+    launchConfettiFromElement(buttonEl, 'lavender', 46, true);
   };
 
   const handleCopyFortune = async () => {
     if (!activeFortune) return;
     const ok = await copyToClipboard(activeFortune.message);
     if (ok) {
+      playSoftChime();
       setCopiedFortune(true);
     }
   };
@@ -530,6 +558,26 @@ export function SurprisesSection() {
                   </Button>
                 </>
               )}
+
+              <Button
+                variant={melodyPlaying ? 'rose' : 'secondary'}
+                leftIcon={
+                  melodyPlaying ? (
+                    <Square className="h-3.5 w-3.5" />
+                  ) : (
+                    <Music className="h-4 w-4 text-rose-deep" />
+                  )
+                }
+                onClick={() => {
+                  if (melodyPlaying) {
+                    stopBirthdayMelody();
+                  } else {
+                    playBirthdayMelody();
+                  }
+                }}
+              >
+                {melodyPlaying ? 'Stop Tune' : 'Play Birthday Tune'}
+              </Button>
             </div>
           </div>
 

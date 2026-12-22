@@ -3,6 +3,8 @@
  * Respects prefers-reduced-motion automatically.
  */
 
+import { playConfettiPop } from './sound';
+
 export type ConfettiTheme = 'bloom' | 'gold-rose' | 'lavender';
 
 export interface ConfettiOptions {
@@ -11,6 +13,7 @@ export interface ConfettiOptions {
   count?: number;
   spread?: number;
   theme?: ConfettiTheme;
+  silent?: boolean;
 }
 
 const palettes: Record<ConfettiTheme, string[]> = {
@@ -127,15 +130,20 @@ function animate() {
 
 export function launchConfetti(options: ConfettiOptions = {}): void {
   if (typeof window === 'undefined') return;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-
   const {
     originX = 0.5,
     originY = 0.38,
     count = 68,
     spread = Math.PI * 0.82,
     theme = 'bloom',
+    silent = false,
   } = options;
+
+  if (!silent) {
+    playConfettiPop();
+  }
+
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
   const canvas = ensureCanvas();
   resizeCanvas(canvas);
@@ -174,10 +182,11 @@ export function launchConfetti(options: ConfettiOptions = {}): void {
 export function launchConfettiFromElement(
   element: HTMLElement | null,
   theme: ConfettiTheme = 'bloom',
-  count = 48
+  count = 48,
+  silent = false
 ): void {
   if (!element || typeof window === 'undefined') {
-    launchConfetti({ theme, count });
+    launchConfetti({ theme, count, silent });
     return;
   }
   const rect = element.getBoundingClientRect();
@@ -187,5 +196,6 @@ export function launchConfettiFromElement(
     count,
     spread: Math.PI * 0.72,
     theme,
+    silent,
   });
 }

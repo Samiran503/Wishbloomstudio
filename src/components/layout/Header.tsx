@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { siteConfig } from '@/src/config/site';
 import { cn } from '@/src/lib/cn';
-import { BrandMark, Button } from '@/src/components/ui';
+import { BrandMark, Button, SoundToggle } from '@/src/components/ui';
 import { Container } from './Container';
 
 /**
@@ -97,8 +97,10 @@ export function Header() {
             })}
           </nav>
 
-          {/* Zone 3: Single primary action / mobile toggle */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Sound toggle + primary action / mobile menu */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <SoundToggle />
+
             <Button
               size="sm"
               variant="primary"

@@ -6,6 +6,7 @@ import { digitalGifts } from '@/src/data/homepage';
 import { cn } from '@/src/lib/cn';
 import { launchConfettiFromElement } from '@/src/lib/confetti';
 import { buildWhatsAppShareUrl, copyToClipboard } from '@/src/lib/share';
+import { playGiftOpen } from '@/src/lib/sound';
 import type { DigitalGift } from '@/src/types';
 
 const surfaceMap = {
@@ -170,7 +171,8 @@ export function DigitalGiftsSection() {
       if (prev.includes(giftId)) {
         return prev.filter((id) => id !== giftId);
       }
-      launchConfettiFromElement(buttonEl, 'gold-rose', 52);
+      playGiftOpen();
+      launchConfettiFromElement(buttonEl, 'gold-rose', 52, true);
       return [...prev, giftId];
     });
   };

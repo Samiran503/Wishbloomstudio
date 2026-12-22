@@ -40,6 +40,7 @@ import {
 import { cn } from '@/src/lib/cn';
 import { launchConfettiFromElement } from '@/src/lib/confetti';
 import { buildWhatsAppShareUrl } from '@/src/lib/share';
+import { playCardSaved } from '@/src/lib/sound';
 import type {
   CardCropShape,
   CardCustomizationState,
@@ -371,7 +372,8 @@ export function StudioPreviewSection() {
     downloadCanvasAsPng(canvas, filename);
     setDownloadedOnce(true);
     setActionMessage(`Card downloaded as ${filename}`);
-    launchConfettiFromElement(buttonEl, 'gold-rose', 54);
+    playCardSaved();
+    launchConfettiFromElement(buttonEl, 'gold-rose', 54, true);
   };
 
   const handleShareWhatsApp = async () => {

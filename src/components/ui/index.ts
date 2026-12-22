@@ -6,3 +6,5 @@ export { Card } from './Card';
 export type { CardProps, CardTone } from './Card';
 export { Heading } from './Heading';
 export type { HeadingProps } from './Heading';
+export { SoundToggle } from './SoundToggle';
+export type { SoundToggleProps } from './SoundToggle';

@@ -24,6 +24,7 @@ import {
   copyToClipboard,
   formatPersonalizedWish,
 } from '@/src/lib/share';
+import { playSoftChime } from '@/src/lib/sound';
 import type { BirthdayWish, WishCategory } from '@/src/types';
 
 const categoryIcons: Record<string, typeof Users> = {
@@ -54,6 +55,7 @@ function WishCard({
   const handleCopy = async () => {
     const ok = await copyToClipboard(personalizedText);
     if (ok) {
+      playSoftChime();
       setCopied(true);
     }
   };
