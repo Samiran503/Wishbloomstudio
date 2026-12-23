@@ -9,6 +9,7 @@ import type {
   CardCustomizationState,
   CardTemplate,
 } from '@/src/types';
+import { drawCardStickers } from '@/src/lib/stickerRenderer';
 
 export interface PhotoFrameRect {
   x: number;
@@ -17,11 +18,25 @@ export interface PhotoFrameRect {
   height: number;
 }
 
+const POLAROID_CENTER_X = 638;
+const POLAROID_CENTER_Y = 398;
+const POLAROID_ROTATION = 0.105; // ~6 degrees clockwise
+const POLAROID_PHOTO_W = 490;
+const POLAROID_PHOTO_H = 445;
+
 /**
  * Shared photo frame geometry (in 1080×1350 card coordinates) so drag hit-testing
- * matches the rendered card pixel-for-pixel.
+ * matches the rendered card pixel-for-pixel across both classic and Polaroid templates.
  */
-export function getPhotoFrameRect(): PhotoFrameRect {
+export function getPhotoFrameRect(templateId?: string): PhotoFrameRect {
+  if (templateId === 'polaroid-scrapbook') {
+    return {
+      x: POLAROID_CENTER_X - POLAROID_PHOTO_W / 2,
+      y: POLAROID_CENTER_Y - POLAROID_PHOTO_H / 2 - 22,
+      width: POLAROID_PHOTO_W,
+      height: POLAROID_PHOTO_H,
+    };
+  }
   const width = 500;
   const height = 500;
   return {
@@ -30,6 +45,36 @@ export function getPhotoFrameRect(): PhotoFrameRect {
     width,
     height,
   };
+}
+
+/**
+ * Accurate hit-testing in logical card coordinates (handles Polaroid rotation).
+ */
+export function isPointInTemplatePhotoFrame(
+  cardX: number,
+  cardY: number,
+  templateId: string
+): boolean {
+  if (templateId === 'polaroid-scrapbook') {
+    const dx = cardX - POLAROID_CENTER_X;
+    const dy = cardY - POLAROID_CENTER_Y;
+    const cos = Math.cos(-POLAROID_ROTATION);
+    const sin = Math.sin(-POLAROID_ROTATION);
+    const localX = dx * cos - dy * sin;
+    const localY = dx * sin + dy * cos;
+    const halfW = POLAROID_PHOTO_W / 2;
+    const top = -POLAROID_PHOTO_H / 2 - 22;
+    const bottom = top + POLAROID_PHOTO_H;
+    return localX >= -halfW && localX <= halfW && localY >= top && localY <= bottom;
+  }
+
+  const frame = getPhotoFrameRect(templateId);
+  return (
+    cardX >= frame.x &&
+    cardX <= frame.x + frame.width &&
+    cardY >= frame.y &&
+    cardY <= frame.y + frame.height
+  );
 }
 
 function traceRoundedRect(
@@ -133,6 +178,31 @@ function drawFourPointStar(
   ctx.restore();
 }
 
+function drawMiniHeart(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  rotation: number,
+  fill: string,
+  stroke: string
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.35);
+  ctx.bezierCurveTo(-size, -size * 0.35, -size * 0.55, -size * 1.1, 0, -size * 0.38);
+  ctx.bezierCurveTo(size * 0.55, -size * 1.1, size, -size * 0.35, 0, size * 0.35);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = stroke;
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawConfettiFlecks(
   ctx: CanvasRenderingContext2D,
   template: CardTemplate
@@ -167,11 +237,9 @@ function drawTemplateBackground(
   ctx: CanvasRenderingContext2D,
   template: CardTemplate
 ) {
-  // Outer paper background
   ctx.fillStyle = template.bgOuter;
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
-  // Subtle soft corner aura on midnight/pastel cards
   const topGlow = ctx.createRadialGradient(
     CARD_WIDTH * 0.5,
     CARD_HEIGHT * 0.26,
@@ -190,7 +258,6 @@ function drawTemplateBackground(
   ctx.fillStyle = topGlow;
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
-  // Inner stationery sheet
   const margin = 44;
   traceRoundedRect(
     ctx,
@@ -203,12 +270,10 @@ function drawTemplateBackground(
   ctx.fillStyle = template.bgInner;
   ctx.fill();
 
-  // Outer ruled border
   ctx.lineWidth = template.motif === 'classic' ? 3 : 2.5;
   ctx.strokeStyle = template.borderColor;
   ctx.stroke();
 
-  // Second hairline border for refined stationery finish
   const innerMargin = 62;
   traceRoundedRect(
     ctx,
@@ -224,7 +289,6 @@ function drawTemplateBackground(
     : 'rgba(53,40,58,0.12)';
   ctx.stroke();
 
-  // Motif-specific corner embellishments
   if (template.motif === 'floral') {
     drawBlossom(ctx, 108, 108, 22, '#F7CBD9', '#D6AD60', 0.92);
     drawBlossom(ctx, 146, 86, 13, '#E8A0BF', '#FFF9F0', 0.8);
@@ -289,7 +353,6 @@ function wrapTextLines(
   }
   lines.push(current);
 
-  // If remaining words exist, append them cleanly with truncation if too wide
   const usedWords = lines.join(' ').split(/\s+/).length;
   if (usedWords < words.length) {
     const lastIdx = lines.length - 1;
@@ -303,11 +366,605 @@ function wrapTextLines(
   return lines;
 }
 
+function drawUserPhotoInsideBox(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  state: CardCustomizationState,
+  userPhoto: HTMLImageElement | null,
+  template: CardTemplate
+) {
+  if (userPhoto && userPhoto.naturalWidth > 0 && userPhoto.naturalHeight > 0) {
+    const frameAspect = width / height;
+    const imgAspect = userPhoto.naturalWidth / userPhoto.naturalHeight;
+
+    let baseW = width;
+    let baseH = height;
+    if (imgAspect > frameAspect) {
+      baseH = height;
+      baseW = baseH * imgAspect;
+    } else {
+      baseW = width;
+      baseH = baseW / imgAspect;
+    }
+
+    const scaledW = baseW * state.photoTransform.zoom;
+    const scaledH = baseH * state.photoTransform.zoom;
+
+    const maxPanX = Math.max(0, (scaledW - width) / 2);
+    const maxPanY = Math.max(0, (scaledH - height) / 2);
+
+    const drawX =
+      x + (width - scaledW) / 2 + state.photoTransform.offsetX * maxPanX;
+    const drawY =
+      y + (height - scaledH) / 2 + state.photoTransform.offsetY * maxPanY;
+
+    ctx.drawImage(userPhoto, drawX, drawY, scaledW, scaledH);
+  } else {
+    const grad = ctx.createLinearGradient(x, y, x + width, y + height);
+    if (template.isDark) {
+      grad.addColorStop(0, '#442A63');
+      grad.addColorStop(1, '#2D1B44');
+    } else if (template.motif === 'polaroid') {
+      grad.addColorStop(0, '#F6E8D8');
+      grad.addColorStop(1, '#ECD4C0');
+    } else {
+      grad.addColorStop(0, '#FCE4EC');
+      grad.addColorStop(1, '#EDE7F6');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, width, height);
+
+    drawBlossom(
+      ctx,
+      x + width / 2,
+      y + height / 2 - 22,
+      32,
+      template.motif === 'polaroid' ? '#E4B898' : template.accentPrimary,
+      template.accentSecondary,
+      0.88
+    );
+
+    ctx.font = '500 24px "Poppins", ui-sans-serif, sans-serif';
+    ctx.fillStyle = template.mutedTextColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Upload a photo to personalize', x + width / 2, y + height / 2 + 54);
+  }
+}
+
+function drawEmblemStamp(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  size: number,
+  template: CardTemplate,
+  emblemImage: HTMLImageElement | null
+) {
+  if (emblemImage && emblemImage.naturalWidth > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, size / 2, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.fillStyle = '#231438';
+    ctx.fill();
+    ctx.clip();
+
+    const scale = 1.12;
+    const w = size * scale;
+    const h = size * scale;
+    ctx.drawImage(emblemImage, centerX - w / 2, centerY - h / 2, w, h);
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, size / 2, 0, Math.PI * 2);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = template.accentSecondary;
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 24px "Outfit", ui-sans-serif, sans-serif';
+    ctx.fillStyle = template.mutedTextColor;
+    ctx.fillText('WishBloom Studio', centerX, centerY);
+    ctx.restore();
+  }
+}
+
+function drawAgeBadgeStamp(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  label: string,
+  template: CardTemplate,
+  rotation = 0.09
+) {
+  const text = label.trim();
+  if (!text) return;
+
+  ctx.save();
+  ctx.translate(centerX, centerY);
+  ctx.rotate(rotation);
+
+  ctx.font = '600 24px "Outfit", ui-sans-serif, sans-serif';
+  const measured = ctx.measureText(text).width;
+  const padX = 26;
+  const badgeW = Math.min(320, Math.max(128, measured + padX * 2));
+  const badgeH = 54;
+
+  // Soft lift shadow
+  ctx.save();
+  ctx.shadowColor = 'rgba(53,40,58,0.18)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 6;
+  traceRoundedRect(ctx, -badgeW / 2, -badgeH / 2, badgeW, badgeH, badgeH / 2);
+  ctx.fillStyle = template.isDark ? '#E7C278' : '#4B2D47';
+  ctx.fill();
+  ctx.restore();
+
+  // Delicate inner gold border
+  traceRoundedRect(ctx, -badgeW / 2 + 4, -badgeH / 2 + 4, badgeW - 8, badgeH - 8, (badgeH - 8) / 2);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = template.isDark ? 'rgba(53,40,58,0.28)' : 'rgba(231,194,120,0.72)';
+  ctx.stroke();
+
+  // Badge label
+  ctx.fillStyle = template.isDark ? '#251738' : '#FFF9F0';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 0, 1, badgeW - 28);
+  ctx.restore();
+}
+
+/**
+ * Hand-crafted warm cream & peach boho Polaroid scrapbook birthday card renderer.
+ * Mirrors the uploaded reference theme while letting users swap in their own photo,
+ * drag/zoom inside the tilted Polaroid frame, customize text, and export as PNG.
+ */
+function renderPolaroidScrapbookCard(
+  ctx: CanvasRenderingContext2D,
+  state: CardCustomizationState,
+  template: CardTemplate,
+  userPhoto: HTMLImageElement | null,
+  emblemImage: HTMLImageElement | null
+) {
+  const font =
+    cardFontOptions.find((f) => f.id === state.fontId) ?? cardFontOptions[0];
+
+  // Warm cream base
+  ctx.fillStyle = '#FCF3E6';
+  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+
+  // Top-right soft peach organic brush wash
+  ctx.save();
+  ctx.fillStyle = '#F3DBC9';
+  ctx.beginPath();
+  ctx.arc(885, 220, 320, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(243,219,201,0.75)';
+  ctx.lineWidth = 18;
+  ctx.beginPath();
+  ctx.arc(885, 220, 342, 1.8, 3.1);
+  ctx.stroke();
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.arc(885, 220, 366, 1.9, 2.9);
+  ctx.stroke();
+  ctx.restore();
+
+  // Bottom-left soft peach organic brush wash
+  ctx.save();
+  ctx.fillStyle = '#F4DFCE';
+  ctx.beginPath();
+  ctx.arc(170, 1215, 285, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(244,223,206,0.75)';
+  ctx.lineWidth = 16;
+  ctx.beginPath();
+  ctx.arc(170, 1215, 306, 4.3, 5.8);
+  ctx.stroke();
+  ctx.restore();
+
+  // Top-left hanging patterned bunting flags
+  ctx.save();
+  ctx.strokeStyle = '#3B3026';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(45, 78);
+  ctx.quadraticCurveTo(235, 118, 435, 12);
+  ctx.stroke();
+
+  const flags = [
+    {
+      points: [
+        [102, 86],
+        [192, 88],
+        [184, 186],
+        [147, 152],
+        [114, 190],
+      ],
+      fill: '#EED67E',
+      pattern: 'zigzag',
+    },
+    {
+      points: [
+        [214, 83],
+        [296, 62],
+        [318, 162],
+        [272, 134],
+        [246, 178],
+      ],
+      fill: '#AC8166',
+      pattern: 'stripe',
+    },
+    {
+      points: [
+        [316, 56],
+        [394, 28],
+        [434, 122],
+        [384, 102],
+        [366, 146],
+      ],
+      fill: '#E7C18E',
+      pattern: 'dots',
+    },
+  ];
+
+  flags.forEach((f) => {
+    ctx.save();
+    ctx.beginPath();
+    f.points.forEach(([px, py], i) => {
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.fillStyle = f.fill;
+    ctx.fill();
+    ctx.clip();
+
+    if (f.pattern === 'zigzag') {
+      ctx.strokeStyle = '#6A4E38';
+      ctx.lineWidth = 2;
+      for (let row = 0; row < 5; row += 1) {
+        ctx.beginPath();
+        const y = 96 + row * 20;
+        for (let col = 0; col < 10; col += 1) {
+          const x = 96 + col * 11;
+          ctx.lineTo(x, y + (col % 2 === 0 ? -5 : 5));
+        }
+        ctx.stroke();
+      }
+    } else if (f.pattern === 'stripe') {
+      ctx.strokeStyle = 'rgba(255,248,236,0.68)';
+      ctx.lineWidth = 2.5;
+      for (let s = -40; s < 140; s += 16) {
+        ctx.beginPath();
+        ctx.moveTo(200 + s, 50);
+        ctx.lineTo(240 + s, 185);
+        ctx.stroke();
+      }
+    } else {
+      ctx.strokeStyle = '#6A4E38';
+      ctx.lineWidth = 1.8;
+      for (let row = 0; row < 5; row += 1) {
+        const y = 40 + row * 19;
+        for (let col = 0; col < 5; col += 1) {
+          ctx.beginPath();
+          ctx.arc(325 + col * 24, y, 10, 0, Math.PI, false);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  });
+  ctx.restore();
+
+  // Mid-left floating peach mini heart cluster
+  drawMiniHeart(ctx, 182, 312, 24, -0.15, '#F4CBA0', '#C49A76');
+  drawMiniHeart(ctx, 152, 355, 22, -0.45, '#F7D6B2', '#C49A76');
+  drawMiniHeart(ctx, 205, 366, 20, 0.2, '#F1C192', '#C49A76');
+  drawMiniHeart(ctx, 174, 398, 22, -0.2, '#F6D2AE', '#C49A76');
+  drawMiniHeart(ctx, 214, 412, 18, 0.35, '#F4CBA0', '#C49A76');
+
+  // Mid-left trio of whimsical balloons (gold wave, shimmer gold, dark polka-dot)
+  ctx.save();
+  ctx.strokeStyle = '#4B4138';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(104, 578);
+  ctx.bezierCurveTo(102, 645, 138, 665, 130, 725);
+  ctx.moveTo(154, 594);
+  ctx.bezierCurveTo(160, 645, 146, 680, 142, 728);
+  ctx.moveTo(212, 574);
+  ctx.bezierCurveTo(218, 640, 176, 668, 162, 722);
+  ctx.stroke();
+
+  // Left wavy gold balloon
+  ctx.save();
+  ctx.translate(104, 535);
+  ctx.rotate(-0.22);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 38, 44, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#CBA75E';
+  ctx.fill();
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(255,248,230,0.85)';
+  ctx.lineWidth = 3;
+  for (let row = -3; row <= 3; row += 1) {
+    ctx.beginPath();
+    for (let x = -42; x <= 42; x += 6) {
+      const y = row * 14 + Math.sin(x * 0.18) * 3.5;
+      if (x === -42) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Center shimmer gold balloon
+  ctx.save();
+  ctx.translate(154, 550);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 41, 46, 0, 0, Math.PI * 2);
+  const goldGrad = ctx.createRadialGradient(-10, -14, 6, 0, 0, 50);
+  goldGrad.addColorStop(0, '#ECCF7F');
+  goldGrad.addColorStop(1, '#B88D44');
+  ctx.fillStyle = goldGrad;
+  ctx.fill();
+  ctx.restore();
+
+  // Right charcoal polka-dot balloon
+  ctx.save();
+  ctx.translate(212, 532);
+  ctx.rotate(0.2);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 38, 45, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#36333B';
+  ctx.fill();
+  ctx.fillStyle = '#E4C271';
+  const dots = [
+    [-16, -22],
+    [10, -24],
+    [-4, -2],
+    [-22, 10],
+    [16, 4],
+    [-6, 24],
+    [18, 24],
+  ];
+  dots.forEach(([dx, dy]) => {
+    ctx.beginPath();
+    ctx.arc(dx, dy, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+  ctx.restore();
+
+  // Tilted White Polaroid Frame with kraft masking tape
+  ctx.save();
+  ctx.translate(POLAROID_CENTER_X, POLAROID_CENTER_Y);
+  ctx.rotate(POLAROID_ROTATION);
+
+  const frameW = 556;
+  const frameH = 612;
+  const frameX = -frameW / 2;
+  const frameY = -frameH / 2;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(53,40,58,0.14)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 18;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(frameX, frameY, frameW, frameH);
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(53,40,58,0.08)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(frameX, frameY, frameW, frameH);
+
+  // Photo window inside Polaroid
+  const pX = -POLAROID_PHOTO_W / 2;
+  const pY = -POLAROID_PHOTO_H / 2 - 22;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pX, pY, POLAROID_PHOTO_W, POLAROID_PHOTO_H);
+  ctx.clip();
+  drawUserPhotoInsideBox(
+    ctx,
+    pX,
+    pY,
+    POLAROID_PHOTO_W,
+    POLAROID_PHOTO_H,
+    state,
+    userPhoto,
+    template
+  );
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(53,40,58,0.09)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(pX, pY, POLAROID_PHOTO_W, POLAROID_PHOTO_H);
+
+  // Optional Age / Milestone note handwritten on the white Polaroid chin
+  if (state.ageBadge.trim()) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#634D32';
+    ctx.font = 'italic 600 32px "Playfair Display", Georgia, serif';
+    ctx.fillText(state.ageBadge.trim(), 0, pY + POLAROID_PHOTO_H + 54, POLAROID_PHOTO_W - 24);
+    ctx.restore();
+  }
+
+  // Textured kraft brown masking tape across the top edge
+  ctx.save();
+  ctx.rotate(-0.02);
+  const tapeX = -112;
+  const tapeY = frameY - 26;
+  const tapeW = 224;
+  const tapeH = 60;
+  ctx.fillStyle = 'rgba(182, 139, 92, 0.9)';
+  ctx.beginPath();
+  ctx.moveTo(tapeX, tapeY + 4);
+  ctx.lineTo(tapeX + tapeW, tapeY);
+  ctx.lineTo(tapeX + tapeW - 6, tapeY + 18);
+  ctx.lineTo(tapeX + tapeW + 3, tapeY + 36);
+  ctx.lineTo(tapeX + tapeW - 4, tapeY + tapeH);
+  ctx.lineTo(tapeX + 5, tapeY + tapeH - 3);
+  ctx.lineTo(tapeX - 3, tapeY + 34);
+  ctx.lineTo(tapeX + 6, tapeY + 16);
+  ctx.closePath();
+  ctx.fill();
+
+  // Soft crinkled tape sheen lines
+  ctx.strokeStyle = 'rgba(255,244,224,0.28)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(tapeX + 26, tapeY + 8);
+  ctx.lineTo(tapeX + 46, tapeY + tapeH - 8);
+  ctx.moveTo(tapeX + 112, tapeY + 6);
+  ctx.lineTo(tapeX + 138, tapeY + tapeH - 6);
+  ctx.moveTo(tapeX + 172, tapeY + 10);
+  ctx.lineTo(tapeX + 188, tapeY + tapeH - 12);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+
+  // Mid-right cocoa-brown organic dot accent
+  ctx.save();
+  ctx.fillStyle = '#A1795F';
+  ctx.beginPath();
+  ctx.ellipse(978, 728, 48, 44, -0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Bottom-right pair of zigzag brown balloons
+  ctx.save();
+  ctx.strokeStyle = '#3F342C';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(744, 1218);
+  ctx.bezierCurveTo(732, 1272, 682, 1280, 690, 1348);
+  ctx.moveTo(816, 1264);
+  ctx.bezierCurveTo(806, 1304, 756, 1304, 742, 1350);
+  ctx.stroke();
+
+  // Back lighter tan balloon
+  ctx.save();
+  ctx.translate(744, 1138);
+  ctx.rotate(-0.18);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 56, 74, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#C9AC96';
+  ctx.fill();
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(255,248,236,0.75)';
+  ctx.lineWidth = 3;
+  for (let row = 0; row < 3; row += 1) {
+    ctx.beginPath();
+    const y = -26 + row * 28;
+    for (let x = -60; x <= 60; x += 14) {
+      ctx.lineTo(x, y + (x % 28 === 0 ? -7 : 7));
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Front cocoa-brown balloon
+  ctx.save();
+  ctx.translate(822, 1188);
+  ctx.rotate(0.24);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 58, 76, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#A1795F';
+  ctx.fill();
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(232,202,118,0.82)';
+  ctx.lineWidth = 3;
+  for (let row = 0; row < 3; row += 1) {
+    ctx.beginPath();
+    const y = -26 + row * 28;
+    for (let x = -62; x <= 62; x += 14) {
+      ctx.lineTo(x, y + (x % 28 === 0 ? -7 : 7));
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.restore();
+
+  // Left-aligned expressive Greeting + Recipient Name
+  const rawGreeting = state.greeting.trim() || 'Happy Birthday';
+  const rawName = state.name.trim();
+  const words = rawGreeting.split(/\s+/);
+  const line1 = words.length > 1 ? words[0] : rawGreeting;
+  const line2Base = words.length > 1 ? words.slice(1).join(' ') : '';
+  const line2 = [line2Base, rawName].filter(Boolean).join(' ');
+
+  const headingScale = font.id === 'great-vibes' ? 1.24 : 0.92;
+  const headingSize = Math.round(92 * headingScale);
+
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = state.textColor;
+  ctx.font = `${font.headingWeight} ${headingSize}px ${font.cssFamily}`;
+  ctx.fillText(line1, 86, 800, 620);
+  if (line2) {
+    ctx.fillText(line2, 86, 898, 740);
+  }
+  ctx.restore();
+
+  // Left-aligned serif birthday message
+  const messageText = state.message.trim();
+  let sigY = 1236;
+  if (messageText) {
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = state.textColor;
+    ctx.globalAlpha = 0.88;
+    ctx.font = '400 30px "Playfair Display", Georgia, serif';
+    const lines = wrapTextLines(ctx, messageText, 515, 6);
+    const lineHeight = 44;
+    const msgStartY = 982;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, 90, msgStartY + i * lineHeight);
+    });
+    sigY = Math.min(msgStartY + lines.length * lineHeight + 24, 1265);
+    ctx.restore();
+  }
+
+  // Signature
+  const sigText = state.signature.trim();
+  if (sigText) {
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#6E5A47';
+    ctx.font = 'italic 500 26px "Playfair Display", Georgia, serif';
+    ctx.fillText(sigText, 90, sigY, 500);
+    ctx.restore();
+  }
+
+  // Optional WishBloom emblem stamp tucked neatly bottom-right
+  if (state.showEmblem) {
+    drawEmblemStamp(ctx, 972, 1238, 66, template, emblemImage);
+  }
+}
+
 export function renderBirthdayCard(
   canvas: HTMLCanvasElement,
   state: CardCustomizationState,
   userPhoto: HTMLImageElement | null,
-  emblemImage: HTMLImageElement | null
+  emblemImage: HTMLImageElement | null,
+  options?: { selectedStickerId?: string | null }
 ): void {
   if (canvas.width !== CARD_WIDTH) canvas.width = CARD_WIDTH;
   if (canvas.height !== CARD_HEIGHT) canvas.height = CARD_HEIGHT;
@@ -317,10 +974,20 @@ export function renderBirthdayCard(
 
   const template =
     cardTemplates.find((t) => t.id === state.templateId) ?? cardTemplates[0];
+
+  ctx.clearRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+
+  if (template.motif === 'polaroid') {
+    renderPolaroidScrapbookCard(ctx, state, template, userPhoto, emblemImage);
+    if (state.stickers.length > 0) {
+      drawCardStickers(ctx, state.stickers, options?.selectedStickerId);
+    }
+    return;
+  }
+
   const font =
     cardFontOptions.find((f) => f.id === state.fontId) ?? cardFontOptions[0];
 
-  ctx.clearRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
   drawTemplateBackground(ctx, template);
 
   // Subtle top label
@@ -333,77 +1000,23 @@ export function renderBirthdayCard(
   ctx.restore();
 
   // Photo Frame
-  const rect = getPhotoFrameRect();
+  const rect = getPhotoFrameRect(state.templateId);
   ctx.save();
   tracePhotoClip(ctx, rect, state.cropShape);
   ctx.fillStyle = template.badgeBg;
   ctx.fill();
   ctx.clip();
 
-  if (userPhoto && userPhoto.naturalWidth > 0 && userPhoto.naturalHeight > 0) {
-    const frameAspect = rect.width / rect.height;
-    const imgAspect = userPhoto.naturalWidth / userPhoto.naturalHeight;
-
-    let baseW = rect.width;
-    let baseH = rect.height;
-    if (imgAspect > frameAspect) {
-      baseH = rect.height;
-      baseW = baseH * imgAspect;
-    } else {
-      baseW = rect.width;
-      baseH = baseW / imgAspect;
-    }
-
-    const scaledW = baseW * state.photoTransform.zoom;
-    const scaledH = baseH * state.photoTransform.zoom;
-
-    const maxPanX = Math.max(0, (scaledW - rect.width) / 2);
-    const maxPanY = Math.max(0, (scaledH - rect.height) / 2);
-
-    const drawX =
-      rect.x + (rect.width - scaledW) / 2 + state.photoTransform.offsetX * maxPanX;
-    const drawY =
-      rect.y + (rect.height - scaledH) / 2 + state.photoTransform.offsetY * maxPanY;
-
-    ctx.drawImage(userPhoto, drawX, drawY, scaledW, scaledH);
-  } else {
-    // Graceful editorial placeholder inside the photo slot
-    const grad = ctx.createLinearGradient(
-      rect.x,
-      rect.y,
-      rect.x + rect.width,
-      rect.y + rect.height
-    );
-    if (template.isDark) {
-      grad.addColorStop(0, '#442A63');
-      grad.addColorStop(1, '#2D1B44');
-    } else {
-      grad.addColorStop(0, '#FCE4EC');
-      grad.addColorStop(1, '#EDE7F6');
-    }
-    ctx.fillStyle = grad;
-    ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
-
-    drawBlossom(
-      ctx,
-      rect.x + rect.width / 2,
-      rect.y + rect.height / 2 - 22,
-      34,
-      template.accentPrimary,
-      template.accentSecondary,
-      0.85
-    );
-
-    ctx.font = '500 26px "Poppins", ui-sans-serif, sans-serif';
-    ctx.fillStyle = template.mutedTextColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(
-      'Upload a photo to personalize',
-      rect.x + rect.width / 2,
-      rect.y + rect.height / 2 + 54
-    );
-  }
+  drawUserPhotoInsideBox(
+    ctx,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    state,
+    userPhoto,
+    template
+  );
   ctx.restore();
 
   // Photo Frame Border
@@ -413,6 +1026,11 @@ export function renderBirthdayCard(
   ctx.strokeStyle = template.accentSecondary;
   ctx.stroke();
   ctx.restore();
+
+  // Optional Age / Milestone stamp tucked gracefully near upper-right edge of frame
+  if (state.ageBadge.trim()) {
+    drawAgeBadgeStamp(ctx, rect.x + rect.width - 36, rect.y + 42, state.ageBadge, template, 0.08);
+  }
 
   // Small divider below photo
   const dividerY = rect.y + rect.height + 52;
@@ -445,7 +1063,7 @@ export function renderBirthdayCard(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = template.isDark ? '#F5C4D9' : '#8D4062';
-    ctx.font = `600 44px "Outfit", ui-sans-serif, sans-serif`;
+    ctx.font = '600 44px "Outfit", ui-sans-serif, sans-serif';
     ctx.fillText(nameText, CARD_WIDTH / 2, dividerY + 148, 840);
     ctx.restore();
     messageStartY = dividerY + 216;
@@ -484,59 +1102,12 @@ export function renderBirthdayCard(
 
   // Optional WishBloom circular emblem footer stamp
   if (state.showEmblem) {
-    const emblemSize = 72;
-    const emblemX = CARD_WIDTH / 2 - emblemSize / 2;
-    const emblemY = 1178;
+    drawEmblemStamp(ctx, CARD_WIDTH / 2, 1214, 72, template, emblemImage);
+  }
 
-    if (emblemImage && emblemImage.naturalWidth > 0) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(
-        CARD_WIDTH / 2,
-        emblemY + emblemSize / 2,
-        emblemSize / 2,
-        0,
-        Math.PI * 2
-      );
-      ctx.closePath();
-      ctx.fillStyle = '#231438';
-      ctx.fill();
-      ctx.clip();
-
-      const scale = 1.12;
-      const w = emblemSize * scale;
-      const h = emblemSize * scale;
-      ctx.drawImage(
-        emblemImage,
-        CARD_WIDTH / 2 - w / 2,
-        emblemY + emblemSize / 2 - h / 2,
-        w,
-        h
-      );
-      ctx.restore();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(
-        CARD_WIDTH / 2,
-        emblemY + emblemSize / 2,
-        emblemSize / 2,
-        0,
-        Math.PI * 2
-      );
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = template.accentSecondary;
-      ctx.stroke();
-      ctx.restore();
-    } else {
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '600 24px "Outfit", ui-sans-serif, sans-serif';
-      ctx.fillStyle = template.mutedTextColor;
-      ctx.fillText('WishBloom', CARD_WIDTH / 2, 1216);
-      ctx.restore();
-    }
+  // Draggable cute birthday stickers on top of everything
+  if (state.stickers.length > 0) {
+    drawCardStickers(ctx, state.stickers, options?.selectedStickerId);
   }
 }
 

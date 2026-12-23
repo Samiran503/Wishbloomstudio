@@ -105,7 +105,35 @@ export interface CardTemplate {
   mutedTextColor: string;
   badgeBg: string;
   isDark: boolean;
-  motif: 'floral' | 'lavender' | 'classic' | 'confetti' | 'midnight';
+  motif: 'floral' | 'lavender' | 'classic' | 'confetti' | 'midnight' | 'polaroid';
+}
+
+export type CardStickerType =
+  | 'cake'
+  | 'balloon'
+  | 'heart'
+  | 'sparkles'
+  | 'party-hat'
+  | 'gift'
+  | 'crown'
+  | 'blossom'
+  | 'star'
+  | 'confetti';
+
+export interface CardStickerOption {
+  type: CardStickerType;
+  label: string;
+  defaultScale: number;
+  defaultRotation: number;
+}
+
+export interface CardStickerInstance {
+  id: string;
+  type: CardStickerType;
+  x: number; // logical card X coordinate (0..CARD_WIDTH)
+  y: number; // logical card Y coordinate (0..CARD_HEIGHT)
+  scale: number; // 0.5..2.0
+  rotation: number; // degrees (-45..45)
 }
 
 export interface CardPhotoTransform {
@@ -118,6 +146,7 @@ export interface CardCustomizationState {
   templateId: string;
   greeting: string;
   name: string;
+  ageBadge: string;
   message: string;
   signature: string;
   fontId: CardFontId;
@@ -125,5 +154,5 @@ export interface CardCustomizationState {
   cropShape: CardCropShape;
   showEmblem: boolean;
   photoTransform: CardPhotoTransform;
+  stickers: CardStickerInstance[];
 }
-

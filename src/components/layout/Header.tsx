@@ -7,7 +7,8 @@ import { Container } from './Container';
 
 /**
  * Responsive sticky navigation bar for WishBloom Studio.
- * Highlights the Card Maker as the primary first destination.
+ * Matches the compact mobile-friendly header with logo on the left,
+ * golden Browse Wishes action, sound toggle, and menu button on the right.
  */
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -52,9 +53,9 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-line bg-cream/92 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-line bg-cream/95 backdrop-blur-md">
       <Container>
-        <div className="flex h-[var(--wb-header-height)] items-center justify-between gap-6">
+        <div className="flex h-16 sm:h-[var(--wb-header-height)] items-center justify-between gap-3 sm:gap-6">
           {/* Zone 1: WishBloom Studio logo */}
           <a
             href="#studio"
@@ -65,10 +66,10 @@ export function Header() {
             aria-label="WishBloom Studio Home"
             className="inline-flex items-center whitespace-nowrap shrink-0 transition-opacity duration-150 hover:opacity-80"
           >
-            <BrandMark size="md" />
+            <BrandMark size="md" className="text-[16px] sm:text-lg" />
           </a>
 
-          {/* Zone 2: Primary navigation links */}
+          {/* Zone 2: Primary navigation links (desktop) */}
           <nav
             aria-label="Primary navigation"
             className="hidden lg:flex items-center gap-6"
@@ -97,18 +98,17 @@ export function Header() {
             })}
           </nav>
 
-          {/* Zone 3: Sound toggle + primary action / mobile menu */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <SoundToggle />
-
-            <Button
-              size="sm"
-              variant="primary"
-              className="hidden lg:inline-flex"
+          {/* Zone 3: Golden Browse Wishes CTA + sound toggle + mobile menu */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
               onClick={() => scrollToSection('#wishes')}
+              className="hidden sm:inline-flex min-h-9 items-center justify-center rounded-[var(--radius-sm)] bg-[#E7C278] px-3.5 py-1.5 font-sans text-[13px] font-semibold text-ink whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 hover:bg-[#DEB462]"
             >
               Browse Wishes
-            </Button>
+            </button>
+
+            <SoundToggle className="h-9 w-9 border-line bg-surface/90" />
 
             <button
               type="button"
@@ -116,7 +116,7 @@ export function Header() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] text-ink hover:bg-soft-pink/70 transition-colors duration-150 cursor-pointer"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-ink hover:bg-soft-pink/70 transition-colors duration-150 cursor-pointer"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -154,8 +154,8 @@ export function Header() {
           <div className="pt-3 mt-1 border-t border-line">
             <Button
               size="md"
-              variant="primary"
-              className="w-full"
+              variant="gold"
+              className="w-full bg-[#E7C278] hover:bg-[#DEB462]"
               onClick={() => scrollToSection('#wishes')}
             >
               Browse Wishes

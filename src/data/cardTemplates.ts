@@ -1,6 +1,7 @@
 import type {
   CardCustomizationState,
   CardFontOption,
+  CardStickerOption,
   CardTemplate,
 } from '@/src/types';
 
@@ -83,6 +84,21 @@ export const cardTemplates: CardTemplate[] = [
     isDark: true,
     motif: 'midnight',
   },
+  {
+    id: 'polaroid-scrapbook',
+    name: 'Polaroid Scrapbook',
+    subtitle: 'Tilted taped instant photo, peach wash & bunting',
+    bgOuter: '#FCF3E6',
+    bgInner: '#F3DBC9',
+    borderColor: '#C9A286',
+    accentPrimary: '#A1795F',
+    accentSecondary: '#E7C873',
+    defaultTextColor: '#634D32',
+    mutedTextColor: '#6E5A47',
+    badgeBg: '#F1E2D1',
+    isDark: false,
+    motif: 'polaroid',
+  },
 ];
 
 export const cardFontOptions: CardFontOption[] = [
@@ -125,14 +141,37 @@ export const cardColorSwatches = [
   { label: 'Deep Rose', value: '#8D4062' },
   { label: 'Royal Violet', value: '#4D326E' },
   { label: 'Warm Gold', value: '#8A6320' },
-  { label: 'Midnight', value: '#1F1B2E' },
+  { label: 'Espresso', value: '#634D32' },
   { label: 'Warm Cream', value: '#FFF9F0' },
+];
+
+export const ageBadgePresets: string[] = [
+  'Sweet 16',
+  'Turning 18',
+  'Turning 21',
+  'Chapter 25',
+  '30 & Fabulous',
+  'Golden 50',
+];
+
+export const cardStickerOptions: CardStickerOption[] = [
+  { type: 'cake', label: 'Cake', defaultScale: 1, defaultRotation: -4 },
+  { type: 'balloon', label: 'Balloons', defaultScale: 1.05, defaultRotation: -6 },
+  { type: 'heart', label: 'Hearts', defaultScale: 0.95, defaultRotation: 8 },
+  { type: 'sparkles', label: 'Sparkles', defaultScale: 1, defaultRotation: 0 },
+  { type: 'party-hat', label: 'Party Hat', defaultScale: 0.95, defaultRotation: -12 },
+  { type: 'gift', label: 'Gift Box', defaultScale: 0.95, defaultRotation: 5 },
+  { type: 'crown', label: 'Crown', defaultScale: 0.95, defaultRotation: -8 },
+  { type: 'blossom', label: 'Blossom', defaultScale: 0.95, defaultRotation: 10 },
+  { type: 'star', label: 'Gold Star', defaultScale: 0.9, defaultRotation: -5 },
+  { type: 'confetti', label: 'Confetti', defaultScale: 1.05, defaultRotation: 0 },
 ];
 
 export const defaultCardState: CardCustomizationState = {
   templateId: 'soft-pink-floral',
   greeting: 'Happy Birthday',
   name: 'Maya',
+  ageBadge: '',
   message:
     'May this new year bring you soft mornings, heartfelt laughter, and every small wish blooming right on time.',
   signature: 'With love, Alex',
@@ -145,4 +184,6 @@ export const defaultCardState: CardCustomizationState = {
     offsetX: 0,
     offsetY: 0,
   },
+  stickers: [],
 };
+
