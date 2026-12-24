@@ -1,21 +1,23 @@
 import { siteConfig } from '@/src/config/site';
 import { BrandMark } from '@/src/components/ui';
+import type { AppTab } from '@/src/components/app/BottomNav';
 import { Container } from './Container';
 
-/**
- * Quiet editorial footer mirroring primary navigation and brand details.
- */
-export function Footer() {
-  const year = new Date().getFullYear();
+interface FooterProps {
+  onChangeTab?: (tab: AppTab) => void;
+}
 
-  const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    event.preventDefault();
-    const id = href.replace('#', '');
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
+const footerTabs: Array<{ id: AppTab; label: string }> = [
+  { id: 'templates', label: 'Templates' },
+  { id: 'studio', label: 'My Card' },
+  { id: 'settings', label: 'Settings' },
+];
+
+/**
+ * Quiet editorial footer mirroring primary 3-tab app navigation and brand details.
+ */
+export function Footer({ onChangeTab }: FooterProps) {
+  const year = new Date().getFullYear();
 
   return (
     <footer className="w-full border-t border-line bg-surface py-12">
@@ -32,15 +34,15 @@ export function Footer() {
             aria-label="Footer navigation"
             className="flex flex-wrap items-center gap-x-6 gap-y-3"
           >
-            {siteConfig.navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(event) => handleNavClick(event, item.href)}
-                className="font-sans text-sm text-ink-muted hover:text-ink transition-colors duration-150 whitespace-nowrap shrink-0"
+            {footerTabs.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onChangeTab?.(item.id)}
+                className="font-sans text-sm text-ink-muted hover:text-ink transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {item.label}
-              </a>
+              </button>
             ))}
           </nav>
         </div>

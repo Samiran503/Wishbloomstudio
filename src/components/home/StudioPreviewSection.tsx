@@ -8,6 +8,7 @@ import {
   type PointerEvent,
 } from 'react';
 import {
+  ArrowLeft,
   Check,
   Copy,
   Download,
@@ -120,13 +121,36 @@ function isPointInsidePhotoFrame(
   return isPointInTemplatePhotoFrame(cx, cy, templateId);
 }
 
+interface StudioPreviewSectionProps {
+  externalTemplateId?: string;
+  externalWish?: { text: string; seq: number } | null;
+  onTemplateChange?: (templateId: string) => void;
+  onBackToTemplates?: () => void;
+}
+
 /**
  * Interactive WishBloom Studio — Birthday Wishes Card Maker.
  * Supports gallery photo upload, drag/zoom/crop editing, 6 ready-made templates,
  * font & color customization, real-time WYSIWYG canvas preview, PNG export, and WhatsApp sharing.
  */
-export function StudioPreviewSection() {
-  const [card, setCard] = useState<CardCustomizationState>(defaultCardState);
+export function StudioPreviewSection({
+  externalTemplateId,
+  externalWish,
+  onTemplateChange,
+  onBackToTemplates,
+}: StudioPreviewSectionProps = {}) {
+  const [card, setCard] = useState<CardCustomizationState>(() => {
+    const initialTpl = externalTemplateId
+      ? cardTemplates.find((t) => t.id === externalTemplateId)
+      : undefined;
+    if (!initialTpl) return defaultCardState;
+    return {
+      ...defaultCardState,
+      templateId: initialTpl.id,
+      textColor: initialTpl.defaultTextColor,
+      fontId: initialTpl.motif === 'polaroid' ? 'great-vibes' : defaultCardState.fontId,
+    };
+  });
   const [activeTab, setActiveTab] = useState<EditorTab>('template');
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [photoImage, setPhotoImage] = useState<HTMLImageElement | null>(null);
@@ -310,6 +334,35 @@ export function StudioPreviewSection() {
     };
   }, []);
 
+  // Sync externally selected template from Templates Gallery
+  useEffect(() => {
+    if (!externalTemplateId) return;
+    const nextTemplate = cardTemplates.find((t) => t.id === externalTemplateId);
+    if (!nextTemplate) return;
+    setCard((prev) => {
+      if (prev.templateId === externalTemplateId) return prev;
+      return {
+        ...prev,
+        templateId: externalTemplateId,
+        textColor: nextTemplate.defaultTextColor,
+        fontId: nextTemplate.motif === 'polaroid' ? 'great-vibes' : prev.fontId,
+      };
+    });
+  }, [externalTemplateId]);
+
+  // Sync externally chosen wish from Templates Gallery
+  const lastWishSeqRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!externalWish || lastWishSeqRef.current === externalWish.seq) return;
+    lastWishSeqRef.current = externalWish.seq;
+    setCard((prev) => ({
+      ...prev,
+      message: externalWish.text.slice(0, 180),
+    }));
+    setActiveTab('text');
+    setActionMessage('Wish added! Customize or download your card below.');
+  }, [externalWish]);
+
   const handleSelectTemplate = (templateId: string) => {
     const nextTemplate = cardTemplates.find((t) => t.id === templateId);
     if (!nextTemplate) return;
@@ -319,6 +372,7 @@ export function StudioPreviewSection() {
       textColor: nextTemplate.defaultTextColor,
       fontId: nextTemplate.motif === 'polaroid' ? 'great-vibes' : prev.fontId,
     }));
+    onTemplateChange?.(templateId);
     if (templateTrackTimerRef.current !== null) {
       window.clearTimeout(templateTrackTimerRef.current);
     }
@@ -665,6 +719,20 @@ export function StudioPreviewSection() {
       className="pt-7 pb-12 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-20"
     >
       <div className="mx-auto w-full max-w-[920px] flex flex-col gap-6 sm:gap-7">
+        {/* Optional Back to Templates Link */}
+        {onBackToTemplates && (
+          <div className="flex items-center justify-start -mb-3">
+            <button
+              type="button"
+              onClick={onBackToTemplates}
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-xs font-semibold text-[#C2410C] hover:bg-soft-pink/70 cursor-pointer transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>All Templates</span>
+            </button>
+          </div>
+        )}
+
         {/* Centered Header Block */}
         <div className="text-center flex flex-col items-center gap-1.5 sm:gap-2">
           <h1 className="font-display text-[clamp(1.625rem,3.6vw,2.5rem)] font-semibold leading-[1.14] tracking-[-0.025em] text-ink">
