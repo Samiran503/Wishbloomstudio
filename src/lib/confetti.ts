@@ -17,8 +17,8 @@ export interface ConfettiOptions {
 }
 
 const palettes: Record<ConfettiTheme, string[]> = {
-  bloom: ['#E8A0BF', '#D6AD60', '#FCE4EC', '#C8B6E2', '#B85D82', '#F2D388'],
-  'gold-rose': ['#D6AD60', '#E8A0BF', '#E7C882', '#B85D82', '#F7D6E4'],
+  bloom: ['#FA7518', '#F5B749', '#FFB47B', '#C2410C', '#FFECDC', '#1F1B18'],
+  'gold-rose': ['#FA7518', '#F5B749', '#FF9A4D', '#FFF3E6', '#C2410C', '#FFD09A'],
   lavender: ['#C8B6E2', '#EDE7F6', '#9F86C0', '#E8A0BF', '#D6AD60'],
 };
 

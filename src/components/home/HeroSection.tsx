@@ -22,53 +22,53 @@ function FloatingHeroAccents() {
       <svg
         viewBox="0 0 88 120"
         fill="none"
-        className="wb-float hidden sm:block absolute -top-6 -left-6 z-10 w-16 lg:w-20 drop-shadow-[0_6px_14px_rgba(53,40,58,0.1)]"
+        className="wb-float hidden sm:block absolute -top-6 -left-6 z-10 w-16 lg:w-20 drop-shadow-[0_6px_14px_rgba(31,27,24,0.1)]"
       >
         <path
           d="M29 56 Q27 86 38 112"
-          stroke="#D6AD60"
+          stroke="#F5B749"
           strokeWidth="1.4"
           strokeLinecap="round"
         />
         <path
           d="M58 68 Q56 90 42 112"
-          stroke="#E8A0BF"
+          stroke="#FA7518"
           strokeWidth="1.4"
           strokeLinecap="round"
         />
-        <ellipse cx="29" cy="30" rx="19" ry="24" fill="#FCE4EC" stroke="#E8A0BF" strokeWidth="1.5" />
+        <ellipse cx="29" cy="30" rx="19" ry="24" fill="#FFECDC" stroke="#FA7518" strokeWidth="1.5" />
         <ellipse cx="23" cy="21" rx="4.5" ry="8" transform="rotate(-18 23 21)" fill="#FFFFFF" fillOpacity="0.6" />
-        <path d="M26 54 L32 54 L29 58 Z" fill="#E8A0BF" />
+        <path d="M26 54 L32 54 L29 58 Z" fill="#FA7518" />
 
-        <ellipse cx="58" cy="45" rx="16" ry="20" fill="#EDE7F6" stroke="#B7A1DC" strokeWidth="1.4" />
+        <ellipse cx="58" cy="45" rx="16" ry="20" fill="#FFE2C7" stroke="#F5B749" strokeWidth="1.4" />
         <ellipse cx="53" cy="37" rx="3.5" ry="6.5" transform="rotate(-16 53 37)" fill="#FFFFFF" fillOpacity="0.6" />
-        <path d="M55 65 L61 65 L58 69 Z" fill="#B7A1DC" />
+        <path d="M55 65 L61 65 L58 69 Z" fill="#F5B749" />
       </svg>
 
       {/* Miniature gift box resting bottom-right */}
       <svg
         viewBox="0 0 84 84"
         fill="none"
-        className="hidden sm:block absolute -bottom-5 -right-4 z-10 w-16 lg:w-20 drop-shadow-[0_8px_16px_rgba(53,40,58,0.12)]"
+        className="hidden sm:block absolute -bottom-5 -right-4 z-10 w-16 lg:w-20 drop-shadow-[0_8px_16px_rgba(31,27,24,0.12)]"
       >
-        <rect x="14" y="34" width="56" height="38" rx="7" fill="#EDE7F6" stroke="#35283A" strokeOpacity="0.16" strokeWidth="1.5" />
-        <rect x="10" y="25" width="64" height="14" rx="5" fill="#FCE4EC" stroke="#35283A" strokeOpacity="0.16" strokeWidth="1.5" />
-        <rect x="37" y="25" width="10" height="47" fill="#D6AD60" />
+        <rect x="14" y="34" width="56" height="38" rx="7" fill="#FFE2C7" stroke="#1F1B18" strokeOpacity="0.16" strokeWidth="1.5" />
+        <rect x="10" y="25" width="64" height="14" rx="5" fill="#FFECDC" stroke="#1F1B18" strokeOpacity="0.16" strokeWidth="1.5" />
+        <rect x="37" y="25" width="10" height="47" fill="#F5B749" />
         <path
           d="M42 25 C31 24 23 14 29 10 C35 6 41 16 42 25 Z"
-          fill="#E8A0BF"
-          stroke="#35283A"
+          fill="#FA7518"
+          stroke="#1F1B18"
           strokeOpacity="0.16"
           strokeWidth="1.2"
         />
         <path
           d="M42 25 C53 24 61 14 55 10 C49 6 43 16 42 25 Z"
-          fill="#E8A0BF"
-          stroke="#35283A"
+          fill="#FA7518"
+          stroke="#1F1B18"
           strokeOpacity="0.16"
           strokeWidth="1.2"
         />
-        <circle cx="42" cy="25" r="4" fill="#D6AD60" />
+        <circle cx="42" cy="25" r="4" fill="#F5B749" />
       </svg>
 
       {/* Delicate blossom accent top-right */}
@@ -77,12 +77,12 @@ function FloatingHeroAccents() {
         fill="none"
         className="hidden sm:block absolute -top-4 right-8 z-10 w-9 opacity-90"
       >
-        <circle cx="20" cy="11" r="6" fill="#FCE4EC" />
-        <circle cx="29" cy="18" r="6" fill="#FCE4EC" />
+        <circle cx="20" cy="11" r="6" fill="#FFECDC" />
+        <circle cx="29" cy="18" r="6" fill="#FFECDC" />
         <circle cx="25.5" cy="28" r="6" fill="#F8D2DF" />
         <circle cx="14.5" cy="28" r="6" fill="#F8D2DF" />
-        <circle cx="11" cy="18" r="6" fill="#FCE4EC" />
-        <circle cx="20" cy="20" r="4" fill="#D6AD60" />
+        <circle cx="11" cy="18" r="6" fill="#FFECDC" />
+        <circle cx="20" cy="20" r="4" fill="#F5B749" />
       </svg>
     </div>
   );

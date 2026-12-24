@@ -25,6 +25,7 @@ import {
   formatPersonalizedWish,
 } from '@/src/lib/share';
 import { playSoftChime } from '@/src/lib/sound';
+import { trackAnalyticsEvent } from '@/src/lib/analytics';
 import type { BirthdayWish, WishCategory } from '@/src/types';
 
 const categoryIcons: Record<string, typeof Users> = {
@@ -57,6 +58,7 @@ function WishCard({
     if (ok) {
       playSoftChime();
       setCopied(true);
+      void trackAnalyticsEvent('wish_copy', { detail: wish.category });
     }
   };
 

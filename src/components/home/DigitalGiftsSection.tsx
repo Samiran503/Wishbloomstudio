@@ -7,6 +7,7 @@ import { cn } from '@/src/lib/cn';
 import { launchConfettiFromElement } from '@/src/lib/confetti';
 import { buildWhatsAppShareUrl, copyToClipboard } from '@/src/lib/share';
 import { playGiftOpen } from '@/src/lib/sound';
+import { trackAnalyticsEvent } from '@/src/lib/analytics';
 import type { DigitalGift } from '@/src/types';
 
 const surfaceMap = {
@@ -173,6 +174,7 @@ export function DigitalGiftsSection() {
       }
       playGiftOpen();
       launchConfettiFromElement(buttonEl, 'gold-rose', 52, true);
+      void trackAnalyticsEvent('gift_open', { detail: giftId });
       return [...prev, giftId];
     });
   };

@@ -94,18 +94,18 @@ function InteractiveCakeSvg({
       role="group"
       aria-label="Interactive birthday cake with three clickable candles"
     >
-      <ellipse cx="120" cy="146" rx="88" ry="10" fill="rgba(53,40,58,0.08)" />
+      <ellipse cx="120" cy="146" rx="88" ry="10" fill="rgba(31,27,24,0.08)" />
       <ellipse
         cx="120"
         cy="141"
         rx="82"
         ry="10"
         fill="#FFFFFF"
-        stroke="rgba(53,40,58,0.12)"
+        stroke="rgba(31,27,24,0.12)"
         strokeWidth="1.5"
       />
 
-      <rect x="48" y="92" width="144" height="48" rx="12" fill="#FCE4EC" />
+      <rect x="48" y="92" width="144" height="48" rx="12" fill="#FFECDC" />
       <rect
         x="48"
         y="92"
@@ -113,7 +113,7 @@ function InteractiveCakeSvg({
         height="48"
         rx="12"
         fill="none"
-        stroke="rgba(53,40,58,0.08)"
+        stroke="rgba(31,27,24,0.08)"
         strokeWidth="1.2"
       />
 
@@ -124,16 +124,16 @@ function InteractiveCakeSvg({
       <path
         d="M52 104 Q60 112 72 104 Q84 112 96 104 Q108 112 120 104 Q132 112 144 104 Q156 112 168 104 Q180 112 188 104"
         fill="none"
-        stroke="#E8A0BF"
+        stroke="#FA7518"
         strokeWidth="2"
         strokeLinecap="round"
       />
 
-      <circle cx="72" cy="126" r="3.5" fill="#E8A0BF" />
-      <circle cx="96" cy="129" r="2.8" fill="#D6AD60" />
+      <circle cx="72" cy="126" r="3.5" fill="#FA7518" />
+      <circle cx="96" cy="129" r="2.8" fill="#F5B749" />
       <circle cx="120" cy="125" r="3.8" fill="#C8B6E2" />
-      <circle cx="144" cy="129" r="2.8" fill="#D6AD60" />
-      <circle cx="168" cy="126" r="3.5" fill="#E8A0BF" />
+      <circle cx="144" cy="129" r="2.8" fill="#F5B749" />
+      <circle cx="168" cy="126" r="3.5" fill="#FA7518" />
 
       {candlePositions.map((x, idx) => {
         const isLit = litCandles[idx];
@@ -159,7 +159,7 @@ function InteractiveCakeSvg({
               width="10"
               height="40"
               rx="4"
-              fill={idx === 1 ? '#D6AD60' : '#E8A0BF'}
+              fill={idx === 1 ? '#F5B749' : '#FA7518'}
             />
             <line
               x1={x - 2}
@@ -175,7 +175,7 @@ function InteractiveCakeSvg({
               y1="46"
               x2={x}
               y2="39"
-              stroke="#35283A"
+              stroke="#1F1B18"
               strokeWidth="1.8"
               strokeLinecap="round"
             />
@@ -184,7 +184,7 @@ function InteractiveCakeSvg({
                 <circle cx={x} cy="29" r="11" fill="rgba(214,173,96,0.22)" />
                 <path
                   d={`M${x} 16 C${x + 6} 24 ${x + 6} 35 ${x} 38 C${x - 6} 35 ${x - 6} 24 ${x} 16 Z`}
-                  fill="#D6AD60"
+                  fill="#F5B749"
                 />
                 <path
                   d={`M${x} 23 C${x + 3} 28 ${x + 3} 34 ${x} 36 C${x - 3} 34 ${x - 3} 28 ${x} 23 Z`}
@@ -195,7 +195,7 @@ function InteractiveCakeSvg({
               <path
                 d={`M${x} 36 Q${x - 4} 28 ${x + 2} 22`}
                 fill="none"
-                stroke="rgba(53,40,58,0.28)"
+                stroke="rgba(31,27,24,0.28)"
                 strokeWidth="1.5"
                 strokeLinecap="round"
               />

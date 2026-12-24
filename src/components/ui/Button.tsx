@@ -12,12 +12,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-ink text-cream hover:bg-[#47364e] active:scale-[0.99]',
+  primary: 'bg-ink text-cream hover:bg-[#332c26] active:scale-[0.99]',
   secondary:
-    'bg-surface text-ink border border-line-strong hover:bg-soft-pink/50 active:scale-[0.99]',
-  rose: 'bg-rose-petal text-ink hover:bg-[#e18db2] active:scale-[0.99]',
-  gold: 'bg-gold text-ink hover:bg-[#cca150] active:scale-[0.99]',
-  ghost: 'bg-transparent text-ink hover:bg-soft-pink/60 active:scale-[0.99]',
+    'bg-surface text-ink border border-line-strong hover:bg-soft-pink/70 active:scale-[0.99]',
+  rose: 'bg-brand text-ink hover:bg-[#e8670e] active:scale-[0.99]',
+  gold: 'bg-gold text-ink hover:bg-[#e8a735] active:scale-[0.99]',
+  ghost: 'bg-transparent text-ink hover:bg-soft-pink/70 active:scale-[0.99]',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -27,7 +27,7 @@ const sizeStyles: Record<ButtonSize, string> = {
 };
 
 /**
- * Reusable accessible button primitive styled with WishBloom theme tokens.
+ * Reusable accessible button primitive styled with WishBloom Studio orange theme tokens.
  */
 export function Button({
   variant = 'primary',

@@ -398,7 +398,7 @@ export function drawCardStickers(
     ctx.scale(sticker.scale, sticker.scale);
 
     // Subtle lift shadow so stickers pop gently against every template
-    ctx.shadowColor = 'rgba(53,40,58,0.16)';
+    ctx.shadowColor = 'rgba(31,27,24,0.16)';
     ctx.shadowBlur = 12;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 5;
@@ -409,7 +409,7 @@ export function drawCardStickers(
       ctx.shadowColor = 'transparent';
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
-      ctx.strokeStyle = '#63415C';
+      ctx.strokeStyle = '#C2410C';
       ctx.lineWidth = 3 / Math.max(0.5, sticker.scale);
       ctx.setLineDash([10 / Math.max(0.5, sticker.scale), 7 / Math.max(0.5, sticker.scale)]);
       ctx.beginPath();

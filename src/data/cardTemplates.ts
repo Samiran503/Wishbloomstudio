@@ -137,8 +137,8 @@ export const cardFontOptions: CardFontOption[] = [
 ];
 
 export const cardColorSwatches = [
-  { label: 'Dark Plum', value: '#35283A' },
-  { label: 'Deep Rose', value: '#8D4062' },
+  { label: 'Obsidian', value: '#1F1B18' },
+  { label: 'Burnt Orange', value: '#C2410C' },
   { label: 'Royal Violet', value: '#4D326E' },
   { label: 'Warm Gold', value: '#8A6320' },
   { label: 'Espresso', value: '#634D32' },

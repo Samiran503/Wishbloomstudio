@@ -444,25 +444,31 @@ function drawEmblemStamp(
   emblemImage: HTMLImageElement | null
 ) {
   if (emblemImage && emblemImage.naturalWidth > 0) {
+    const badgeH = Math.round(size * 0.72);
+    const badgeW = Math.round(badgeH * 2.85);
+    const x = centerX - badgeW / 2;
+    const y = centerY - badgeH / 2;
+
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(centerX, centerY, size / 2, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.fillStyle = '#231438';
+    traceRoundedRect(ctx, x, y, badgeW, badgeH, 12);
+    ctx.fillStyle = '#FA7518';
     ctx.fill();
     ctx.clip();
 
-    const scale = 1.12;
-    const w = size * scale;
-    const h = size * scale;
-    ctx.drawImage(emblemImage, centerX - w / 2, centerY - h / 2, w, h);
+    // Crop the centered horizontal wordmark from the square orange logo cleanly
+    const imgW = emblemImage.naturalWidth;
+    const imgH = emblemImage.naturalHeight;
+    const cropW = imgW * 0.9;
+    const cropH = cropW / (badgeW / badgeH);
+    const sx = (imgW - cropW) / 2;
+    const sy = (imgH - cropH) / 2;
+    ctx.drawImage(emblemImage, sx, sy, cropW, cropH, x, y, badgeW, badgeH);
     ctx.restore();
 
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(centerX, centerY, size / 2, 0, Math.PI * 2);
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = template.accentSecondary;
+    traceRoundedRect(ctx, x, y, badgeW, badgeH, 12);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(31,27,24,0.16)';
     ctx.stroke();
     ctx.restore();
   } else {
@@ -504,14 +510,14 @@ function drawAgeBadgeStamp(
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 6;
   traceRoundedRect(ctx, -badgeW / 2, -badgeH / 2, badgeW, badgeH, badgeH / 2);
-  ctx.fillStyle = template.isDark ? '#E7C278' : '#4B2D47';
+  ctx.fillStyle = template.isDark ? '#FA7518' : '#1F1B18';
   ctx.fill();
   ctx.restore();
 
   // Delicate inner gold border
   traceRoundedRect(ctx, -badgeW / 2 + 4, -badgeH / 2 + 4, badgeW - 8, badgeH - 8, (badgeH - 8) / 2);
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = template.isDark ? 'rgba(53,40,58,0.28)' : 'rgba(231,194,120,0.72)';
+  ctx.strokeStyle = template.isDark ? 'rgba(53,40,58,0.28)' : 'rgba(250,117,24,0.82)';
   ctx.stroke();
 
   // Badge label
