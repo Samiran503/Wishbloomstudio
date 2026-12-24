@@ -37,6 +37,14 @@ export function getPhotoFrameRect(templateId?: string): PhotoFrameRect {
       height: POLAROID_PHOTO_H,
     };
   }
+  if (templateId === 'social-pink-post') {
+    return {
+      x: 244,
+      y: 414,
+      width: 592,
+      height: 490,
+    };
+  }
   const width = 500;
   const height = 500;
   return {
@@ -965,6 +973,173 @@ function renderPolaroidScrapbookCard(
   }
 }
 
+function renderSocialPostCard(
+  ctx: CanvasRenderingContext2D,
+  state: CardCustomizationState,
+  template: CardTemplate,
+  userPhoto: HTMLImageElement | null,
+  emblemImage: HTMLImageElement | null
+) {
+  // Soft pink background
+  ctx.fillStyle = '#FCE4EC';
+  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+
+  // Background repeated vertical outline text watermark "BIRTHDAY"
+  ctx.save();
+  ctx.font = '700 84px "Outfit", ui-sans-serif, sans-serif';
+  ctx.fillStyle = 'rgba(166, 85, 107, 0.08)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let y = 100; y <= 1300; y += 220) {
+    ctx.fillText('BIRTHDAY', 140, y);
+    ctx.fillText('BIRTHDAY', 940, y);
+  }
+  ctx.restore();
+
+  // Top Header: HAPPY BIRTHDAY in dark mauve / plum (#5A3344)
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#5A3344';
+
+  ctx.font = '600 52px "Outfit", ui-sans-serif, sans-serif';
+  ctx.fillText('HAPPY', CARD_WIDTH / 2, 145);
+
+  ctx.font = '700 110px "Outfit", ui-sans-serif, sans-serif';
+  ctx.fillText('BIRTHDAY', CARD_WIDTH / 2, 245);
+  ctx.restore();
+
+  // Center White Card Window (Social media post card)
+  const cardX = 220;
+  const cardY = 320;
+  const cardW = 640;
+  const cardH = 670;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(90, 51, 68, 0.16)';
+  ctx.shadowBlur = 36;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 16;
+  traceRoundedRect(ctx, cardX, cardY, cardW, cardH, 36);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(90, 51, 68, 0.08)';
+  ctx.lineWidth = 2;
+  traceRoundedRect(ctx, cardX, cardY, cardW, cardH, 36);
+  ctx.stroke();
+
+  // Top-right 3 dots (...)
+  ctx.save();
+  ctx.fillStyle = '#7A5262';
+  const dotX = cardX + cardW - 46;
+  const dotY = cardY + 34;
+  for (let i = 0; i < 3; i += 1) {
+    ctx.beginPath();
+    ctx.arc(dotX + i * 11, dotY, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Photo box inside white card
+  const pX = cardX + 24;
+  const pY = cardY + 64;
+  const pW = cardW - 48;
+  const pH = 500;
+
+  ctx.save();
+  traceRoundedRect(ctx, pX, pY, pW, pH, 22);
+  ctx.clip();
+  drawUserPhotoInsideBox(ctx, pX, pY, pW, pH, state, userPhoto, template);
+  ctx.restore();
+
+  ctx.save();
+  traceRoundedRect(ctx, pX, pY, pW, pH, 22);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(90,51,68,0.08)';
+  ctx.stroke();
+  ctx.restore();
+
+  // Bottom of white card: engagement icons (Heart, Comment bubble, Share arrow)
+  const iconY = cardY + cardH - 52;
+  const iconX = cardX + 36;
+
+  // Red Heart
+  ctx.save();
+  drawMiniHeart(ctx, iconX + 12, iconY, 20, 0, '#E63946', '#D62828');
+  ctx.restore();
+
+  // Comment Bubble
+  ctx.save();
+  ctx.strokeStyle = '#7A5262';
+  ctx.lineWidth = 2.5;
+  ctx.fillStyle = '#7A5262';
+  ctx.beginPath();
+  const cx = iconX + 64;
+  const cy = iconY;
+  traceRoundedRect(ctx, cx - 14, cy - 11, 28, 22, 6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx - 6, cy, 2, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+  ctx.arc(cx + 6, cy, 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Share Arrow
+  ctx.save();
+  ctx.strokeStyle = '#7A5262';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const sx = iconX + 116;
+  const sy = iconY;
+  ctx.beginPath();
+  ctx.moveTo(sx - 10, sy + 10);
+  ctx.lineTo(sx + 10, sy - 10);
+  ctx.moveTo(sx, sy - 10);
+  ctx.lineTo(sx + 10, sy - 10);
+  ctx.lineTo(sx + 10, sy);
+  ctx.stroke();
+  ctx.restore();
+
+  // Below white card: Birthday message & signature
+  const msgY = cardY + cardH + 42;
+  const messageText = state.message.trim();
+  if (messageText) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = state.textColor;
+    ctx.globalAlpha = 0.9;
+    ctx.font = '400 30px "Poppins", ui-sans-serif, sans-serif';
+    const lines = wrapTextLines(ctx, messageText, 840, 3);
+    const lineHeight = 44;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, CARD_WIDTH / 2, msgY + i * lineHeight);
+    });
+    ctx.restore();
+  }
+
+  // Signature
+  const sigText = state.signature.trim();
+  if (sigText) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#7A5262';
+    ctx.font = 'italic 500 26px "Playfair Display", Georgia, serif';
+    ctx.fillText(sigText, CARD_WIDTH / 2, cardY + cardH + 155, 800);
+    ctx.restore();
+  }
+
+  // WishBloom Emblem stamp
+  if (state.showEmblem) {
+    drawEmblemStamp(ctx, CARD_WIDTH / 2, 1238, 68, template, emblemImage);
+  }
+}
+
 export function renderBirthdayCard(
   canvas: HTMLCanvasElement,
   state: CardCustomizationState,
@@ -985,6 +1160,14 @@ export function renderBirthdayCard(
 
   if (template.motif === 'polaroid') {
     renderPolaroidScrapbookCard(ctx, state, template, userPhoto, emblemImage);
+    if (state.stickers.length > 0) {
+      drawCardStickers(ctx, state.stickers, options?.selectedStickerId);
+    }
+    return;
+  }
+
+  if (template.motif === 'social') {
+    renderSocialPostCard(ctx, state, template, userPhoto, emblemImage);
     if (state.stickers.length > 0) {
       drawCardStickers(ctx, state.stickers, options?.selectedStickerId);
     }

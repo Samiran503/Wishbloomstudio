@@ -99,6 +99,21 @@ export const cardTemplates: CardTemplate[] = [
     isDark: false,
     motif: 'polaroid',
   },
+  {
+    id: 'social-pink-post',
+    name: 'Social Pink Post',
+    subtitle: 'Blush pink Instagram frame with bold typography',
+    bgOuter: '#FCE4EC',
+    bgInner: '#FFF5F7',
+    borderColor: '#E8A0BF',
+    accentPrimary: '#A6556B',
+    accentSecondary: '#D6899E',
+    defaultTextColor: '#4A2A38',
+    mutedTextColor: '#7A5262',
+    badgeBg: '#F8D6E3',
+    isDark: false,
+    motif: 'social',
+  },
 ];
 
 export const cardFontOptions: CardFontOption[] = [

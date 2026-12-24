@@ -105,7 +105,7 @@ export interface CardTemplate {
   mutedTextColor: string;
   badgeBg: string;
   isDark: boolean;
-  motif: 'floral' | 'lavender' | 'classic' | 'confetti' | 'midnight' | 'polaroid';
+  motif: 'floral' | 'lavender' | 'classic' | 'confetti' | 'midnight' | 'polaroid' | 'social';
 }
 
 export type CardStickerType =

@@ -80,6 +80,13 @@ const templateCardStyles: Record<
     sampleWish: 'Bold evening velvet touched with glowing orange & golden celebration stars.',
     Icon: Crown,
   },
+  social: {
+    gradient: 'bg-gradient-to-br from-[#E8A0BF] via-[#D6899E] to-[#B86B82]',
+    textClass: 'text-white',
+    iconBg: 'bg-white/20 text-white',
+    sampleWish: 'Modern Instagram-style social card with like button, comments & bold typography.',
+    Icon: Camera,
+  },
 };
 
 interface TemplatesGalleryViewProps {
